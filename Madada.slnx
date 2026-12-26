@@ -1,0 +1,11 @@
+﻿<Solution>
+  <Project Path="Madada.Android/Madada.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Madada.Browser/Madada.Browser.csproj" />
+  <Project Path="Madada.Desktop/Madada.Desktop.csproj" />
+  <Project Path="Madada.iOS/Madada.iOS.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Madada/Madada.csproj" />
+</Solution>
