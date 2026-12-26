@@ -1,18 +1,604 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="using:Madada.ViewModels"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Madada.Views.MainView"
-             x:DataType="vm:MainViewModel">
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+             Background="#0E0E0E">
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Grid RowDefinitions="*, Auto">
+
+        <!-- ===================================================================== -->
+        <!-- ЭКРАН 1: "СЕГОДНЯ" (ПРИОРИТЕТ 1: оживляем в первую очередь)           -->
+        <!-- ===================================================================== -->
+        <ScrollViewer x:Name="TodayScreen" Grid.Row="0" IsVisible="True">
+            <StackPanel Margin="16,20,16,24" Spacing="16">
+
+                <!-- 1. ШАПКА ЭКРАНА -->
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <!-- TODO [ДАННЫЕ]: подставить текущую дату из C# (DateTime.Now) -->
+                        <TextBlock x:Name="TodayDateText"
+                                   Text="26 ДЕК"
+                                   FontSize="12"
+                                   Foreground="#8E8E93"
+                                   FontWeight="SemiBold"/>
+                        <TextBlock Text="Сегодня" FontSize="28" FontWeight="Bold" Foreground="White"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Background="#161618"
+                            BorderBrush="#2E2E32"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,6">
+                        <!-- TODO [ДАННЫЕ]: выводить актуальный WordIndex, формат $"[ {wordIndex} ]" -->
+                        <TextBlock x:Name="HeaderWordIndexText"
+                                   Text="[ 145 ]"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                    </Border>
+                </Grid>
+
+                <!-- 2. ПЛАШКА ДЕБАФФА "ДОЛГ СЛОВА" -->
+                <!-- TODO [ДАННЫЕ]: скрывать весь Border (WordDebtBanner.IsVisible = false), если долг == 0 -->
+                <Border x:Name="WordDebtBanner" Background="#FF5A36" CornerRadius="8" Padding="12,9">
+                    <!-- TODO [ДАННЫЕ]: подставить текущее число долга и сколько клятв осталось закрыть -->
+                    <TextBlock x:Name="WordDebtBannerText"
+                               Text="⚠ ДОЛГ СЛОВА: 1 · Закрой 2 клятвы подряд"
+                               Foreground="#111111"
+                               FontSize="12"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- 3. ЗАГОЛОВОК СЕКЦИИ КЛЯТВ -->
+                <!-- TODO [ДАННЫЕ]: обновлять счётчик активных клятв из списка, формат $"ДАЮ СЛОВО ({count}/3)" -->
+                <TextBlock x:Name="PledgesHeaderText"
+                           Text="ДАЮ СЛОВО (2/3)"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#8E8E93"
+                           Margin="0,4,0,-6"/>
+
+                <!-- 4. КОНТЕЙНЕР КАРТОЧЕК КЛЯТВ -->
+                <!-- TODO [СПИСОК]: сейчас внутри 2 заглушки; позже будем динамически добавлять сюда карточки из List<TaskItem> -->
+                <StackPanel x:Name="PledgesContainer" Spacing="12">
+
+                    <!-- КАРТОЧКА ЗАДАЧИ №1 (заглушка для первого теста C#-логики) -->
+                    <Border x:Name="TaskCard1"
+                            Background="#18181A"
+                            BorderBrush="#2A2A2E"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            ClipToBounds="True">
+                        <Grid ColumnDefinitions="4, *">
+                            <Border Grid.Column="0" Background="#C6FF00"/>
+
+                            <StackPanel Grid.Column="1" Margin="14" Spacing="14">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <!-- TODO [ДАННЫЕ]: название клятвы из объекта TaskItem.Title -->
+                                    <TextBlock x:Name="Task1TitleText"
+                                               Grid.Column="0"
+                                               Text="2 часа кодинга&#10;Avalonia"
+                                               FontSize="17"
+                                               FontWeight="SemiBold"
+                                               Foreground="White"
+                                               TextWrapping="Wrap"/>
+
+                                    <Border Grid.Column="1"
+                                            VerticalAlignment="Top"
+                                            Background="#242428"
+                                            CornerRadius="6"
+                                            Padding="8,4">
+                                        <!-- TODO [ДАННЫЕ]: тип/аспект задачи (ТАЙМЕР / СИЛА / ИНТЕЛЛЕКТ) -->
+                                        <TextBlock x:Name="Task1TagText"
+                                                   Text="ТАЙМЕР"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="#9A9AA0"/>
+                                    </Border>
+                                </Grid>
+
+                                <!-- TODO [КЛИК]: запуск сессии или отметка выполнения (+30 к WordIndex) -->
+                                <Button x:Name="BtnTask1Action"
+                                        Content="[ Начать сессию ]"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#C6FF00"
+                                        Foreground="#111111"
+                                        FontWeight="Bold"
+                                        FontSize="14"
+                                        CornerRadius="8"
+                                        Padding="0,12"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- КАРТОЧКА ЗАДАЧИ №2 (режим Пари с другом) -->
+                    <Border x:Name="TaskCard2"
+                            Background="#18181A"
+                            BorderBrush="#2A2A2E"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="16">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <!-- TODO [ДАННЫЕ · ПОЗЖЕ]: название задачи из пари -->
+                                <TextBlock x:Name="Task2TitleText"
+                                           Grid.Column="0"
+                                           Text="30 отжиманий&#10;и турник"
+                                           FontSize="17"
+                                           FontWeight="SemiBold"
+                                           Foreground="White"
+                                           TextWrapping="Wrap"/>
+
+                                <Border Grid.Column="1"
+                                        VerticalAlignment="Top"
+                                        Background="#242428"
+                                        CornerRadius="6"
+                                        Padding="8,4">
+                                    <!-- TODO [ДАННЫЕ · ПОЗЖЕ]: имя свидетеля/оппонента по пари -->
+                                    <TextBlock x:Name="Task2TagText"
+                                               Text="ПАРИ · ФЕДЯ"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="#9A9AA0"/>
+                                </Border>
+                            </Grid>
+
+                            <!-- TODO [КЛИК · ПОЗЖЕ]: открыть камеру и отправить фото-пруф на сервер / в TG -->
+                            <Button x:Name="BtnTask2Proof"
+                                    Content="✈ Скинуть пруф в TG"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Background="#202024"
+                                    BorderBrush="#34343A"
+                                    BorderThickness="1"
+                                    Foreground="#E5E5EA"
+                                    FontWeight="SemiBold"
+                                    FontSize="14"
+                                    CornerRadius="8"
+                                    Padding="0,11"/>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+
+                <!-- 5. КНОПКА ДОБАВЛЕНИЯ НОВОЙ КЛЯТВЫ -->
+                <!-- TODO [КЛИК]: открыть поле/панель создания новой клятвы; блокировать (IsEnabled = false), если клятв уже 3 -->
+                <Button x:Name="BtnAddPledge"
+                        Content="+ Дать слово (2/3)"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="Transparent"
+                        BorderBrush="#2F2F35"
+                        BorderThickness="1"
+                        Foreground="#8E8E93"
+                        FontSize="14"
+                        CornerRadius="12"
+                        Padding="0,14"/>
+
+                <!-- 6. СЕКЦИЯ ОБЫЧНЫХ ДЕЛ (не влияют на Индекс слова) -->
+                <TextBlock Text="ОБЫЧНЫЕ ДЕЛА"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#8E8E93"
+                           Margin="0,6,0,-4"/>
+
+                <!-- TODO [СПИСОК]: сюда позже подгружаются обычные задачи из списка (галочка меняет IsCompleted, но не трогает WordIndex) -->
+                <StackPanel x:Name="RegularTasksContainer" Spacing="10">
+                    <CheckBox x:Name="RegularTask1Check" Content="💧 Выпить 2л воды" Foreground="#E5E5EA" FontSize="15"/>
+                    <CheckBox x:Name="RegularTask2Check" Content="📖 Почитать 20 страниц" Foreground="#E5E5EA" FontSize="15"/>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+
+
+        <!-- ===================================================================== -->
+        <!-- ЭКРАН 2: "АРЕНА" (ПОЗЖЕ: весь экран оживёт после подключения сервера) -->
+        <!-- ===================================================================== -->
+        <ScrollViewer x:Name="ArenaScreen" Grid.Row="0" IsVisible="False">
+            <StackPanel Margin="16,20,16,24" Spacing="16">
+
+                <TextBlock Text="Арена" FontSize="28" FontWeight="Bold" Foreground="White"/>
+
+                <!-- Переключатель подвкладок "Пари / Друзья" -->
+                <Border Background="#18181A" CornerRadius="10" Padding="4">
+                    <Grid ColumnDefinitions="*, *">
+                        <!-- TODO [КЛИК · ПОЗЖЕ]: показать секцию активных пари -->
+                        <Button x:Name="BtnArenaBetsTab"
+                                Grid.Column="0"
+                                Content="Пари"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Background="#2C2C30"
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                CornerRadius="8"
+                                Padding="0,8"/>
+
+                        <!-- TODO [КЛИК · ПОЗЖЕ]: переключить на список друзей и поиск -->
+                        <Button x:Name="BtnArenaFriendsTab"
+                                Grid.Column="1"
+                                Content="Друзья"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Background="Transparent"
+                                Foreground="#8E8E93"
+                                CornerRadius="8"
+                                Padding="0,8"/>
+                    </Grid>
+                </Border>
+
+                <!-- Карточка быстрого вызова -->
+                <Border Background="#18181A"
+                        BorderBrush="#2A2A2E"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="20">
+                    <StackPanel Spacing="10" HorizontalAlignment="Stretch">
+                        <Border Width="44" Height="44"
+                                CornerRadius="12"
+                                Background="#229ED9"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,4">
+                            <TextBlock Text="✈"
+                                       FontSize="22"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+
+                        <TextBlock Text="Свидетель в 1 клик"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"/>
+
+                        <TextBlock Text="Другу не нужно качать приложение"
+                                   FontSize="13"
+                                   Foreground="#8E8E93"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,6"/>
+
+                        <!-- TODO [КЛИК · ПОЗЖЕ]: сгенерировать ссылку на пари и открыть шаринг в Telegram -->
+                        <Button x:Name="BtnChallengeTg"
+                                Content="[ Кинуть вызов в TG ]"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Background="White"
+                                Foreground="#111111"
+                                FontWeight="Bold"
+                                FontSize="14"
+                                CornerRadius="10"
+                                Padding="0,12"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Секция "АКТИВНЫЕ СТАВКИ" -->
+                <TextBlock Text="АКТИВНЫЕ СТАВКИ"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#8E8E93"
+                           Margin="0,6,0,-6"/>
+
+                <!-- TODO [СПИСОК · ПОЗЖЕ]: список активных ставок с сервера (таблица Bets) -->
+                <StackPanel x:Name="ActiveBetsContainer" Spacing="10">
+                    <Border Background="#18181A"
+                            BorderBrush="#2A2A2E"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="BetAuthorText" Text="Федя ставит на твой слив" FontSize="13" Foreground="#8E8E93"/>
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock x:Name="BetTaskTitleText"
+                                           Grid.Column="0"
+                                           Text="30 отжиманий"
+                                           FontSize="17"
+                                           FontWeight="Bold"
+                                           Foreground="White"/>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock x:Name="BetWinPointsText" Text="+30" FontSize="16" FontWeight="Bold" Foreground="#C6FF00"/>
+                                    <TextBlock Text="/" FontSize="16" Foreground="#666666"/>
+                                    <TextBlock x:Name="BetLosePointsText" Text="-30" FontSize="16" FontWeight="Bold" Foreground="#FF5A36"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Background="#242428"
+                                    CornerRadius="6"
+                                    Padding="10,5"
+                                    HorizontalAlignment="Left">
+                                <TextBlock x:Name="BetStatusText" Text="Ждёт пруф в боте" FontSize="12" Foreground="#A0A0A8"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Секция "НАПАРНИК" -->
+                <TextBlock Text="НАПАРНИК"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#8E8E93"
+                           Margin="0,6,0,-6"/>
+
+                <!-- TODO [ДАННЫЕ · ПОЗЖЕ]: данные связки с сервера (таблица Partnerships) -->
+                <Border x:Name="PartnerCard"
+                        Background="#18181A"
+                        BorderBrush="#2A2A2E"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock x:Name="PartnerNameText"
+                                       Grid.Column="0"
+                                       Text="Связка с Федей"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="White"/>
+                            <TextBlock x:Name="PartnerStreakText"
+                                       Grid.Column="1"
+                                       Text="12 дн."
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="White"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, 10, *">
+                            <!-- TODO [ДАННЫЕ · ПОЗЖЕ]: менять цвет рамки и текст, когда ты закрыл общую цель -->
+                            <Border x:Name="PartnerMyStatusBorder"
+                                    Grid.Column="0"
+                                    Background="#1F2614"
+                                    BorderBrush="#C6FF00"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="0,8">
+                                <TextBlock x:Name="PartnerMyStatusText"
+                                           Text="Ты ✓"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="#C6FF00"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+
+                            <!-- TODO [ДАННЫЕ · ПОЗЖЕ]: статус выполнения напарника с сервера -->
+                            <Border x:Name="PartnerFriendStatusBorder"
+                                    Grid.Column="2"
+                                    Background="#222226"
+                                    BorderBrush="#323238"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="0,8">
+                                <TextBlock x:Name="PartnerFriendStatusText"
+                                           Text="Федя ⏳"
+                                           FontSize="14"
+                                           Foreground="#8E8E93"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+
+        <!-- ===================================================================== -->
+        <!-- ЭКРАН 3: "ПРОФИЛЬ" (ПРИОРИТЕТ 2: статистика считается из твоего C#)   -->
+        <!-- ===================================================================== -->
+        <ScrollViewer x:Name="ProfileScreen" Grid.Row="0" IsVisible="False">
+            <StackPanel Margin="16,20,16,24" Spacing="14">
+
+                <!-- 1. ШАПКА ПРОФИЛЯ -->
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Border Grid.Column="0"
+                            Width="50" Height="50"
+                            CornerRadius="25"
+                            Background="#2A2A2E"
+                            Margin="0,0,12,0">
+                        <!-- TODO [ДАННЫЕ]: первая буква имени пользователя -->
+                        <TextBlock x:Name="ProfileAvatarText"
+                                   Text="S"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <!-- TODO [ДАННЫЕ]: имя пользователя из User.Name -->
+                        <TextBlock x:Name="ProfileNameText" Text="Sano" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                        <Border Background="#242428" CornerRadius="6" Padding="8,2" HorizontalAlignment="Left">
+                            <!-- TODO [ДАННЫЕ]: ранг в зависимости от WordIndex (например, "Надёжный" при > 120) -->
+                            <TextBlock x:Name="ProfileRankText" Text="Надёжный" FontSize="11" Foreground="#A0A0A8"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- TODO [КЛИК · ПОЗЖЕ]: открыть экран настроек / выхода из аккаунта -->
+                    <Button x:Name="BtnSettings"
+                            Grid.Column="2"
+                            Content="⚙"
+                            FontSize="20"
+                            Background="Transparent"
+                            Foreground="#8E8E93"
+                            VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- 2. КАРТОЧКА "ИНДЕКС СЛОВА" -->
+                <Border Background="#18181A"
+                        BorderBrush="#2A2A2E"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="16">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="ИНДЕКС СЛОВА" FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <!-- TODO [ДАННЫЕ]: то же число WordIndex, что и в шапке экрана "Сегодня" -->
+                            <TextBlock x:Name="ProfileWordIndexText" Text="145" FontSize="44" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="/200" FontSize="20" Foreground="#7A7A80" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                        </StackPanel>
+
+                        <!-- TODO [ДАННЫЕ]: красить N полосок из 10 в зелёный пропорционально WordIndex / 20 -->
+                        <Grid x:Name="IndexSegmentsGrid" ColumnDefinitions="*,*,*,*,*,*,*,*,*,*">
+                            <Border Grid.Column="0" Height="6" CornerRadius="3" Background="#C6FF00" Margin="0,0,3,0"/>
+                            <Border Grid.Column="1" Height="6" CornerRadius="3" Background="#C6FF00" Margin="0,0,3,0"/>
+                            <Border Grid.Column="2" Height="6" CornerRadius="3" Background="#C6FF00" Margin="0,0,3,0"/>
+                            <Border Grid.Column="3" Height="6" CornerRadius="3" Background="#C6FF00" Margin="0,0,3,0"/>
+                            <Border Grid.Column="4" Height="6" CornerRadius="3" Background="#C6FF00" Margin="0,0,3,0"/>
+                            <Border Grid.Column="5" Height="6" CornerRadius="3" Background="#C6FF00" Margin="0,0,3,0"/>
+                            <Border Grid.Column="6" Height="6" CornerRadius="3" Background="#C6FF00" Margin="0,0,3,0"/>
+                            <Border Grid.Column="7" Height="6" CornerRadius="3" Background="#2E2E32" Margin="0,0,3,0"/>
+                            <Border Grid.Column="8" Height="6" CornerRadius="3" Background="#2E2E32" Margin="0,0,3,0"/>
+                            <Border Grid.Column="9" Height="6" CornerRadius="3" Background="#2E2E32"/>
+                        </Grid>
+
+                        <!-- TODO [ДАННЫЕ]: расчёт процента: (выполненные / всего клятв) * 100 -->
+                        <TextBlock x:Name="ProfileReliabilityText"
+                                   Text="93% надёжность · 45 из 48"
+                                   FontSize="13"
+                                   Foreground="#8E8E93"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. КАРТОЧКИ "ДОЛГ СЛОВА" И "СЕРИЯ" -->
+                <Grid ColumnDefinitions="*, 12, *">
+                    <Border Grid.Column="0"
+                            Background="#18181A"
+                            BorderBrush="#7A3324"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="ДОЛГ СЛОВА" FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93"/>
+                            <!-- TODO [ДАННЫЕ]: число проваленных клятв в долге -->
+                            <TextBlock x:Name="ProfileDebtCountText" Text="1" FontSize="38" FontWeight="Bold" Foreground="#FF5A36"/>
+                            <!-- TODO [ДАННЫЕ]: текст подсказки ("Долгов нет" или "Осталась 1 клятва") -->
+                            <TextBlock x:Name="ProfileDebtHintText" Text="Осталась 1 клятва" FontSize="12" Foreground="#8E8E93"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2"
+                            Background="#18181A"
+                            BorderBrush="#2A2A2E"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="СЕРИЯ" FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93"/>
+                            <!-- TODO [ДАННЫЕ]: количество дней без сливов подряд -->
+                            <TextBlock x:Name="ProfileStreakText" Text="14" FontSize="38" FontWeight="Bold" Foreground="#C6FF00"/>
+                            <TextBlock Text="дней подряд" FontSize="12" Foreground="#8E8E93"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 4. КАРТОЧКА "РАДАР ОТМАЗОК" -->
+                <!-- TODO [ДАННЫЕ · ПОЗЖЕ]: статистика причин провала клятв (когда добавим выбор причины слива) -->
+                <Border Background="#18181A"
+                        BorderBrush="#2A2A2E"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="РАДАР ОТМАЗОК" FontSize="12" FontWeight="SemiBold" Foreground="#8E8E93"/>
+                        <TextBlock x:Name="RadarSummaryText" Text="Вечером слово стоит 18%" FontSize="16" FontWeight="Bold" Foreground="White"/>
+
+                        <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Grid.Column="0" Text="Скролл" FontSize="13" Foreground="#D1D1D6"/>
+                                <TextBlock x:Name="RadarScrollPercentText" Grid.Column="1" Text="60%" FontSize="13" Foreground="#8E8E93"/>
+                            </Grid>
+                            <ProgressBar x:Name="RadarScrollBar"
+                                         Minimum="0" Maximum="100" Value="60"
+                                         Height="6" MinWidth="0" CornerRadius="3"
+                                         Background="#2A2A2E" Foreground="#C6FF00"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Grid.Column="0" Text="Лень" FontSize="13" Foreground="#D1D1D6"/>
+                                <TextBlock x:Name="RadarLazinessPercentText" Grid.Column="1" Text="25%" FontSize="13" Foreground="#8E8E93"/>
+                            </Grid>
+                            <ProgressBar x:Name="RadarLazinessBar"
+                                         Minimum="0" Maximum="100" Value="25"
+                                         Height="6" MinWidth="0" CornerRadius="3"
+                                         Background="#2A2A2E" Foreground="#6C6C72"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Grid.Column="0" Text="Силы" FontSize="13" Foreground="#D1D1D6"/>
+                                <TextBlock x:Name="RadarEnergyPercentText" Grid.Column="1" Text="15%" FontSize="13" Foreground="#8E8E93"/>
+                            </Grid>
+                            <ProgressBar x:Name="RadarEnergyBar"
+                                         Minimum="0" Maximum="100" Value="15"
+                                         Height="6" MinWidth="0" CornerRadius="3"
+                                         Background="#2A2A2E" Foreground="#6C6C72"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+
+        <!-- ===================================================================== -->
+        <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (УЖЕ ПОДКЛЮЧЕНО в MainView.axaml.cs)          -->
+        <!-- ===================================================================== -->
+        <Border Grid.Row="1"
+                Background="#141416"
+                BorderBrush="#242428"
+                BorderThickness="0,1,0,0"
+                Padding="8,8,8,12">
+            <Grid ColumnDefinitions="*, *, *">
+
+                <!-- УЖЕ ПОДКЛЮЧЕНО: BtnToday.Click += OnTodayClick в MainView.axaml.cs -->
+                <Button x:Name="BtnToday"
+                        Grid.Column="0"
+                        Background="Transparent"
+                        Foreground="#C6FF00"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                        <TextBlock Text="📅" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Сегодня" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- УЖЕ ПОДКЛЮЧЕНО: BtnArena.Click += OnArenaClick в MainView.axaml.cs -->
+                <Button x:Name="BtnArena"
+                        Grid.Column="1"
+                        Background="Transparent"
+                        Foreground="#8E8E93"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                        <TextBlock Text="🏆" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Арена" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- УЖЕ ПОДКЛЮЧЕНО: BtnProfile.Click += OnProfileClick в MainView.axaml.cs -->
+                <Button x:Name="BtnProfile"
+                        Grid.Column="2"
+                        Background="Transparent"
+                        Foreground="#8E8E93"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                        <TextBlock Text="👤" FontSize="18" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Профиль" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+            </Grid>
+        </Border>
+
+    </Grid>
 </UserControl>
